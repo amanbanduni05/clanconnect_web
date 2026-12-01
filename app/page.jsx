@@ -17,9 +17,10 @@ export const metadata = {
     type: 'website',
     images: [
       {
-        url: 'https://clanconnect.s3.ap-south-1.amazonaws.com/static_images/web-clanconnect/homepage.jpg',
+        url: '/og/home.jpg',
         width: 1200,
-        height: 627,
+        height: 630,
+        alt: 'ClanConnect - The Most Democratic Influencer Marketing Platform of the World',
       },
     ],
   },

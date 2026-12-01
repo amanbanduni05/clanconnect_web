@@ -24,7 +24,13 @@ import { outfit } from "./fonts";
 const BASE_URL = "https://www.clanconnect.ai";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(BASE_URL),
+  // Relative asset URLs (og:image etc.) resolve against the domain actually
+  // serving this deployment, so previews work before the custom domain moves over.
+  metadataBase: new URL(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : BASE_URL
+  ),
   title: "Influencer Marketing Platform for company & agency | ClanConnect",
   description:
     "Clan Connect - The Most Democratic Influencer Marketing Platform of the World. Collaborate with social media influencers.",
@@ -40,6 +46,11 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     url: BASE_URL,
+    images: [{ url: "/og/home.jpg", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/og/home.jpg"],
   },
   other: {
     "facebook-domain-verification": "9qwykcq70dsjwhl574eepg7r2xl8wv",

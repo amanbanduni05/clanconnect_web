@@ -341,17 +341,25 @@ export const TermsConditions = () => {
                 </li>
 
                 <li>
-                  <strong>YouTube and Instagram</strong>
+                  {/* OLD: <strong>YouTube and Instagram</strong> */}
+                  <strong>YouTube, Instagram and X (Twitter)</strong>
                   <p>
-                    We use YouTube API Services. All users including
+                    {/* OLD: We use YouTube API Services. */}
+                    We use YouTube API Services, Instagram API Services and the
+                    X API. All users including
                     Influencers, Brands or agents, are agreeing to be bound by
                     YouTube’s Terms of Service (ToS){' '}
                     <a href='https://www.youtube.com/t/terms' target='_blank'>
                       https://www.youtube.com/t/terms
-                    </a>{' '}
-                    and Instagram’s Terms of Service
+                    </a>
+                    {/* OLD: {' '}and Instagram’s Terms of Service */}
+                    , Instagram’s Terms of Service{' '}
                     <a href='https://help.instagram.com/581066165581870'>
                       https://help.instagram.com/581066165581870
+                    </a>{' '}
+                    and X’s Terms of Service{' '}
+                    <a href='https://x.com/en/tos' target='_blank'>
+                      https://x.com/en/tos
                     </a>
                     . Users can revoke Clanconnect’s access to their data via
                     Google, go to{' '}
@@ -360,6 +368,14 @@ export const TermsConditions = () => {
                       target='_blank'
                     >
                       https://myaccount.google.com/permissions
+                    </a>
+                    {/* OLD: . */}
+                    , and via X, go to{' '}
+                    <a
+                      href='https://x.com/settings/connected_apps'
+                      target='_blank'
+                    >
+                      https://x.com/settings/connected_apps
                     </a>
                     .
                   </p>

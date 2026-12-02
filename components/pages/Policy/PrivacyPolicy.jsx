@@ -785,6 +785,144 @@ export const PrivacyPolicy = () => {
                     </ol>
                   </li>
                   <li>
+                    <strong>X (Twitter)</strong>
+                    <ol>
+                      <li>
+                        We hereby inform all Users that We use the X API and
+                        X's OAuth 2.0 sign-in to allow Users to connect their X
+                        (formerly Twitter) accounts to ClanConnect, and the
+                        Users are thereby bound by the policies framed by X.
+                        Further, all Users including Influencers, Brands or
+                        agents, are agreeing to be bound by X's Privacy Policy.
+                        To view X's Privacy Policy, go to{" "}
+                        <a href="https://x.com/en/privacy" target="_blank">
+                          https://x.com/en/privacy
+                        </a>
+                        .{" "}
+                      </li>
+                      <li>
+                        <strong className="pt-2">
+                          X User Data Collected and Used:
+                        </strong>
+                        <br />
+                        When you connect your X account to ClanConnect, we ask
+                        X only for read access (the &quot;tweet.read&quot;,
+                        &quot;users.read&quot; and &quot;offline.access&quot;
+                        permissions), and we may access and store the following
+                        data:
+                        <ul className="">
+                          <li>Your X account ID, username (handle) and display name</li>
+                          <li>Your X profile picture</li>
+                          <li>
+                            Your public account metrics (e.g., follower count)
+                            and verification status
+                          </li>
+                          <li>
+                            Access and refresh tokens issued by X, which allow
+                            ClanConnect to keep your account connected without
+                            asking you to sign in to X again
+                          </li>
+                          <li>
+                            Publicly available information from your X profile
+                            and posts, and the public metrics (e.g., views,
+                            likes, replies, reposts, quotes and bookmarks) of
+                            posts added to a campaign
+                          </li>
+                        </ul>
+                        This data is used to:
+                        <ul className="">
+                          <li>
+                            Link and verify your X account within your
+                            ClanConnect profile
+                          </li>
+                          <li>
+                            Check your eligibility for campaigns on X (for
+                            example, minimum follower requirements)
+                          </li>
+                          <li>
+                            Display your X profile insights to brands and
+                            campaign managers
+                          </li>
+                          <li>
+                            Track the performance of campaign posts and enable
+                            campaign reporting and influencer analytics
+                          </li>
+                        </ul>
+                        We do not post, like, repost, follow, send messages or
+                        take any other action on X on your behalf, and we do
+                        not ask for access to your direct messages.
+                      </li>
+                      <li>
+                        <strong className="pt-2">
+                          Revoking Access:
+                        </strong>
+                        <br />
+                        You can disconnect your X account at any time from your
+                        ClanConnect profile, which deletes the access and
+                        refresh tokens we hold for it. You can also revoke
+                        ClanConnect's access from your X account settings at{" "}
+                        <a
+                          href="https://x.com/settings/connected_apps"
+                          target="_blank"
+                        >
+                          https://x.com/settings/connected_apps
+                        </a>
+                        . Profile details and post metrics linked to campaigns
+                        you have already taken part in may be retained for
+                        campaign records and reporting, unless you request their
+                        deletion as described below.
+                      </li>
+                      <li>
+                        <strong className="pt-2">
+                          Data Retention and Deletion Policy:
+                        </strong>
+                        <br />
+                        X user data is stored securely in our systems, with
+                        access strictly limited to authorized personnel, and is
+                        used solely for the purposes mentioned above. We do not
+                        sell your X data or share it with unauthorized third
+                        parties. All X user data is encrypted during transit.
+                        <br />
+                        You have the right to request the deletion of your
+                        data at any time. To initiate this process, please:
+                        <ul className="">
+                          <li>
+                            <>Email Us:</> Send a request to{" "}
+                            <a href="mailto:influencer.support@clanconnect.ai">
+                              influencer.support@clanconnect.ai
+                            </a>{" "}
+                            with your account details.
+                          </li>
+
+                          <li>
+                            <>Contact Support:</> Reach out to our support
+                            team via WhatsApp at{" "}
+                            <a href="tel:+91 92893 15858">
+                              +91 92893 15858.
+                            </a>
+                          </li>
+                        </ul>
+                        Once we receive your request, we will:
+                        <br />
+                        <ul className="">
+                          <li>
+                            Acknowledge your request within 5 business days.
+                          </li>
+
+                          <li>
+                            Delete your data within 30 days, unless
+                            retention is required by law.
+                          </li>
+
+                          <li>
+                            Provide confirmation once the deletion is
+                            complete.
+                          </li>
+                        </ul>
+                      </li>
+                    </ol>
+                  </li>
+                  <li>
                     <strong>Security</strong>
                     <ol>
                       <li>

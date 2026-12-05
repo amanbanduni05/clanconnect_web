@@ -5192,10 +5192,12 @@ $zap-grad: linear-gradient(135deg, $zap-pink 0%, $zap-purple 45%, $zap-blue 100%
 }
 
 // ---------- Phones with no big title (Hero.jsx ?mt=, MobileTitles.jsx) ----------
+.hv2-hero__sub { display: none; margin: 6px 0 0; font-size: 15px; line-height: 1.4; color: rgb(74, 86, 116); }
 .hv2-hero__mt, .hv2-mt-chip { display: none; }
 @media (max-width: 767px) {
   // The real h1 stays for search engines and screen readers, just not on screen.
-  .hv2-hero--mt .hv2-hero__title {
+  // (D, the live one, shows it small instead: see below.)
+  .hv2-hero--mt:not(.hv2-hero--mt-d) .hv2-hero__title {
     position: absolute !important;
     width: 1px;
     height: 1px;
@@ -5208,6 +5210,28 @@ $zap-grad: linear-gradient(135deg, $zap-pink 0%, $zap-purple 45%, $zap-blue 100%
     * { animation: none !important; }
   }
   .hv2-hero--mt .hv2-hero__mt { display: block; margin: 16px 0 8px; }
+
+  // ---- d: a compact headline (and the brands' one-liner) above the connection scene,
+  // small enough that the animation stays the main thing.
+  // The headline is one line, sized from the width it has (cqi) so it fills the row on every
+  // phone without wrapping. --fit is the line's width in em at its longest (creators: with
+  // "Affiliate Revenue."), plus a little slack; 26px caps it on the widest phones.
+  .hv2-hero--mt-d .hv2-hero__swap-title { container-type: inline-size; }
+  .hv2 .hv2-hero--mt-d .hv2-hero__title.hv2-title--xl {
+    --fit: 18.5;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    column-gap: 0.25em;
+    margin: 12px 0 0;
+    white-space: nowrap;
+    font-size: min(26px, calc(100cqi / var(--fit)));
+    line-height: 1.2;
+    .hv2-title__line { flex: none; }
+  }
+  .hv2 .hv2-hero--mt-d .hv2-hero__title--creators.hv2-title--xl { --fit: 15.6; }
+  .hv2-hero--mt-d .hv2-hero__sub { display: block; }
+  .hv2-hero--mt-d .hv2-hero__mt { margin-top: 10px; }
 
   // ---- a: visual first, tagline chip on its lower edge, then points and buttons
   .hv2-hero--mt-a {

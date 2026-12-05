@@ -22,6 +22,8 @@ const HERO_COPY = {
     underline: 'Creators.',
     underlineWeight: 'bold',
     lead: ['Connect with 100K+ Influencers', 'Go Live in less than 30 minutes!'],
+    // Phones: one short line under the compact headline, above the connection scene.
+    sub: 'Connect with 100K+ Influencers',
     // Phones show these as a moving strip instead of the lead (less static text).
     points: [
       { icon: 'bi-people-fill', text: '100K+ influencers', c: '#8b5cf6' },
@@ -378,7 +380,7 @@ const Hero = ({ Visual = CornerToasts, CreatorVisual }) => {
               size="xl"
               onMount
               play={loaded}
-              className="hv2-hero__title"
+              className={`hv2-hero__title hv2-hero__title--${audience}`}
               lines={[
                 ...copy.lines,
                 [
@@ -400,6 +402,7 @@ const Hero = ({ Visual = CornerToasts, CreatorVisual }) => {
                 ],
               ]}
             />
+            {copy.sub && <p className="hv2-hero__sub">{copy.sub}</p>}
             </div>
             <div key={`fx${cycle}`} className="hv2-hero__swap-fx">
             {mt === 'b' && (

@@ -1,5 +1,7 @@
 'use client';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useInView } from 'framer-motion';
+import { useSiteLoaded } from '@/components/SiteLoader';
 import { optimizedImg } from '@/components/ui/Img';
 import { EASE } from './motion';
 import { HUB_ITEMS } from './heroHub';
@@ -149,25 +151,116 @@ export const Bubbles = ({ audience }) => {
  * bottom (opposite ways), ClanConnect sits between them. Every few seconds a real campaign
  * pair lifts out: its brand logo drops and its creator rises along glowing beams into the
  * logo, which pulses, hearts burst, and a card pairs them with the campaign's real views.
+ *
+ * The rails scroll on their own (CSS), so a pair is only picked once its brand logo and its
+ * creator are both on screen in their rails. The beams start at those exact tiles and follow
+ * them while they draw, so a beam always joins the brand and creator the card names.
  */
 const PAIR_MS = 3000;
+const BEAM_MS = 1600;
 const H = 330; // scene height, px
 const Y = { brands: 40, hub: 150, creators: H - 40 };
-const STARTS = [
-  [22, 74],
-  [70, 30],
-  [38, 82],
-  [80, 20],
-  [28, 64],
-  [62, 40],
-]; // [brand x %, creator x %]
+// Where a tile's centre may be (% of the scene width) when its pair is picked: clear of the
+// rails' faded edges, with room to keep sliding (brands go left, creators right) while the beam draws.
+const ZONE = { brands: [18, 90], creators: [10, 82] };
+const POLL_MS = 80;
+const GIVE_UP_MS = 4000;
+
+// The bottom rail holds the campaigns' own creators (as many faces as before), so every face
+// on it can be picked and a pair lines up often.
+const CONNECT_FACES = HUB_ITEMS.map((it) => ({ src: it.image, id: it.id }));
+
+const centreX = (el, box) => {
+  const r = el.getBoundingClientRect();
+  return ((r.left + r.width / 2 - box.left) / box.width) * 100;
+};
+const brandBeam = (x) => `M ${x} ${Y.brands + 22} C ${x} ${Y.hub - 40}, 50 ${Y.hub - 70}, 50 ${Y.hub}`;
+const creatorBeam = (x) => `M ${x} ${Y.creators - 26} C ${x} ${Y.hub + 40}, 50 ${Y.hub + 70}, 50 ${Y.hub}`;
+
+/** The first copy of campaign `id`'s tile in a rail whose centre is inside `zone`. */
+const tileInZone = (root, rail, id, box, [lo, hi]) => {
+  for (const el of root.querySelectorAll(`.hv2-mt-rail--${rail} [data-id="${id}"]`)) {
+    const x = centreX(el, box);
+    if (x >= lo && x <= hi) return { el, x };
+  }
+  return null;
+};
+
+/**
+ * Every PAIR_MS (once the loader has opened and while the scene is on screen), picks the next
+ * campaign, in order, whose brand and creator are both in view, waiting for the rails to line
+ * one up if need be. If none lines up (rails stopped, e.g. reduced motion) it still moves on,
+ * with the match card alone and no beams.
+ */
+const useConnectPair = () => {
+  const ref = useRef(null);
+  const inView = useInView(ref);
+  const loaded = useSiteLoaded();
+  const [pair, setPair] = useState(null);
+  const last = useRef({ n: -1, k: -1 });
+
+  useEffect(() => {
+    if (!loaded || !inView) return undefined;
+    let timer;
+    let waited = 0;
+    const pick = () => {
+      const root = ref.current;
+      if (!root) return;
+      const box = root.getBoundingClientRect();
+      const len = HUB_ITEMS.length;
+      let found = null;
+      for (let s = 1; s <= len && !found; s += 1) {
+        const n = (last.current.n + s + len) % len;
+        if (n === last.current.n && len > 1) continue;
+        const { id } = HUB_ITEMS[n];
+        const b = tileInZone(root, 'brands', id, box, ZONE.brands);
+        const c = b && tileInZone(root, 'creators', id, box, ZONE.creators);
+        if (b && c) found = { n, b, c };
+      }
+      if (!found && waited < GIVE_UP_MS) {
+        waited += POLL_MS;
+        timer = setTimeout(pick, POLL_MS);
+        return;
+      }
+      const n = found ? found.n : (last.current.n + 1) % len;
+      const k = last.current.k + 1;
+      last.current = { n, k };
+      waited = 0;
+      setPair({ k, item: HUB_ITEMS[n], b: found?.b ?? null, c: found?.c ?? null });
+      timer = setTimeout(pick, PAIR_MS);
+    };
+    timer = setTimeout(pick, last.current.k < 0 ? 900 : PAIR_MS);
+    return () => clearTimeout(timer);
+  }, [loaded, inView]);
+
+  return [ref, pair];
+};
 
 export const ConnectScene = () => {
-  const [ref, i] = useStep(HUB_ITEMS.length * 100, PAIR_MS, 900);
-  const k = Math.max(0, i);
-  const item = HUB_ITEMS[k % HUB_ITEMS.length];
-  const [bx, cx] = STARTS[k % STARTS.length];
-  const on = i >= 0;
+  const [ref, pair] = useConnectPair();
+  const on = pair != null;
+  const beams = on && pair.b != null;
+  const k = on ? pair.k : 0;
+  const item = on ? pair.item : HUB_ITEMS[0];
+  const bPath = useRef(null);
+  const cPath = useRef(null);
+
+  // the tiles keep sliding in their rails: keep the beams' ends on them while they draw
+  useEffect(() => {
+    if (!pair?.b) return undefined;
+    const root = ref.current;
+    let raf;
+    const end = performance.now() + BEAM_MS + 100;
+    const tick = (t) => {
+      if (!root) return;
+      const box = root.getBoundingClientRect();
+      bPath.current?.setAttribute('d', brandBeam(centreX(pair.b.el, box)));
+      cPath.current?.setAttribute('d', creatorBeam(centreX(pair.c.el, box)));
+      if (t < end) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [pair, ref]);
 
   return (
     <div ref={ref} className="hv2-mt-connect" style={{ height: H }} aria-hidden="true">
@@ -179,7 +272,7 @@ export const ConnectScene = () => {
           <div className="hv2-mt-rail__run">
             {[0, 1].map((c) =>
               HUB_ITEMS.map((it) => (
-                <span key={`${c}${it.id}`} className="hv2-mt-rail__logo">
+                <span key={`${c}${it.id}`} className="hv2-mt-rail__logo" data-id={it.id}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img {...optimizedImg(it.logo, 80, { srcSet: it.logoSrcSet })} alt="" />
                 </span>
@@ -192,16 +285,16 @@ export const ConnectScene = () => {
         <div className="hv2-mt-rail__track">
           <div className="hv2-mt-rail__run">
             {[0, 1].map((c) =>
-              FACES.map((f) => (
+              CONNECT_FACES.map((f) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={`${c}${f}`} {...optimizedImg(f, 64)} alt="" className="hv2-mt-rail__face" />
+                <img key={`${c}${f.src}`} {...optimizedImg(f.src, 64)} alt="" className="hv2-mt-rail__face" data-id={f.id} />
               ))
             )}
           </div>
         </div>
       </div>
 
-      {/* beams from where this pair starts into the hub */}
+      {/* beams from this pair's tiles into the hub */}
       <svg className="hv2-mt-connect__beams" viewBox={`0 0 100 ${H}`} preserveAspectRatio="none">
         <defs>
           <linearGradient id="hv2-mt-beam" x1="0" y1="0" x2="0" y2="1">
@@ -210,31 +303,33 @@ export const ConnectScene = () => {
             <stop offset="1" stopColor="#ec008c" />
           </linearGradient>
         </defs>
-        {on && (
+        {beams && (
           <g key={k}>
             <motion.path
-              d={`M ${bx} ${Y.brands + 22} C ${bx} ${Y.hub - 40}, 50 ${Y.hub - 70}, 50 ${Y.hub}`}
+              ref={bPath}
+              d={brandBeam(pair.b.x)}
               initial={{ pathLength: 0, opacity: 1 }}
               animate={{ pathLength: 1, opacity: [1, 1, 0] }}
-              transition={{ duration: 1.6, times: [0, 0.6, 1], ease: 'easeOut' }}
+              transition={{ duration: BEAM_MS / 1000, times: [0, 0.6, 1], ease: 'easeOut' }}
             />
             <motion.path
-              d={`M ${cx} ${Y.creators - 26} C ${cx} ${Y.hub + 40}, 50 ${Y.hub + 70}, 50 ${Y.hub}`}
+              ref={cPath}
+              d={creatorBeam(pair.c.x)}
               initial={{ pathLength: 0, opacity: 1 }}
               animate={{ pathLength: 1, opacity: [1, 1, 0] }}
-              transition={{ duration: 1.6, times: [0, 0.6, 1], ease: 'easeOut' }}
+              transition={{ duration: BEAM_MS / 1000, times: [0, 0.6, 1], ease: 'easeOut' }}
             />
           </g>
         )}
       </svg>
 
-      {/* the pair flying in */}
-      {on && (
+      {/* the pair flying in, from where their tiles are */}
+      {beams && (
         <>
           <motion.span
             key={`b${k}`}
             className="hv2-mt-connect__fly hv2-mt-rail__logo"
-            initial={{ left: `${bx}%`, top: Y.brands, scale: 1.15, opacity: 0 }}
+            initial={{ left: `${pair.b.x}%`, top: Y.brands, scale: 1.15, opacity: 0 }}
             animate={{ left: '50%', top: Y.hub, scale: 0.5, opacity: [0, 1, 1, 0] }}
             transition={{ duration: 1, ease: [0.6, 0, 0.3, 1], opacity: { times: [0, 0.1, 0.8, 1], duration: 1 } }}
           >
@@ -244,7 +339,7 @@ export const ConnectScene = () => {
           <motion.span
             key={`c${k}`}
             className="hv2-mt-connect__fly"
-            initial={{ left: `${cx}%`, top: Y.creators, scale: 1.15, opacity: 0 }}
+            initial={{ left: `${pair.c.x}%`, top: Y.creators, scale: 1.15, opacity: 0 }}
             animate={{ left: '50%', top: Y.hub, scale: 0.5, opacity: [0, 1, 1, 0] }}
             transition={{ duration: 1, ease: [0.6, 0, 0.3, 1], opacity: { times: [0, 0.1, 0.8, 1], duration: 1 } }}
           >
